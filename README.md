@@ -1,46 +1,85 @@
 # SkyVoyage
 
-*Your Journey Begins Here.*
+SkyVoyage is a flight-search and account demo built with Next.js, TypeScript, Tailwind CSS, MySQL, and Drizzle ORM.
 
-SkyVoyage is a flight search and account application built with Next.js, TypeScript, Tailwind CSS, MySQL, and Drizzle ORM.
-
-> **Demo inventory.** Flights, fares, and airlines are sample data from fictional carriers. No real tickets are issued and no real payments are taken.
+> **Demo only:** Flight inventory and fares are sample data. The demo checkout saves a SkyVoyage booking record, but does not charge money, reserve a seat with an airline, or issue a ticket.
 
 ## Features
 
-- Home dashboard and validated flight search with filters and sorting.
-- Interactive demo seat map and device-local wishlist / recent searches.
-- Registration, login, HTTP-only database-backed sessions, and logout.
-- Profile editing, image upload (2 MB maximum), password changes, travel and notification preferences.
-- My Trips reads only persisted bookings owned by the signed-in user.
-- Account data export and account deletion requests.
-- Print / save-as-PDF for booking details through the browser print dialog.
+- Search and filter sample flight offers.
+- Complete a multi-step demo flow with passenger details, seat selection, baggage, and meal preferences.
+- Simulate a clearly labeled demo payment and save the resulting record to the signed-in user's account.
+- Register, sign in, manage a profile, and view saved demo bookings in My Trips.
+- Save wishlist and recent searches in the current browser.
+- Export account data and request account deletion.
 
-## Local development with MySQL Workbench
+## Requirements
 
-1. Start your MySQL Server and create/select the `skyvoyage` schema in MySQL Workbench.
-2. Set `DATABASE_URL` in `.env.local` using the server host, port, schema, username, and password. Example:
+- Node.js and npm.
+- A MySQL server and an empty `skyvoyage` database. MySQL Workbench can be used to create and manage the database; it is not required to run the app.
+
+## Local development
+
+1. Clone the repository and install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create the `skyvoyage` database in MySQL Workbench, or run this in a MySQL query tab:
+
+   ```sql
+   CREATE DATABASE skyvoyage CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+3. Create a local environment file from the example:
+
+   **Windows PowerShell**
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+   **macOS / Linux**
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. In `.env.local`, set `DATABASE_URL` to your MySQL server. For example:
 
    ```text
    DATABASE_URL=mysql://root:YOUR_PASSWORD@localhost:3306/skyvoyage
    ```
 
-   Replace `root` with the login used for your MySQL server. URL-encode reserved password characters such as `@` as `%40`.
-3. Apply the schema and start the app:
+   Replace the username and password with your MySQL credentials. URL-encode reserved characters in the password (for example, `@` becomes `%40`). Keep `.env.local` private; never commit it.
+
+5. Apply the database migrations and start the app:
 
    ```bash
-   npm install
    npm run db:migrate
    npm run db:check
    npm run dev
    ```
 
-The SQL migration creates the account and booking tables in the selected MySQL schema. The earlier PostgreSQL migration history is kept in `db/migrations-postgres-archive`; it is not applied to MySQL and its data is not modified or copied.
+   Open `http://localhost:3000`. `db:migrate` applies unapplied SQL files from `db/migrations`; it is safe to run again. `db:check` checks the required application schema.
+
+## Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | MySQL connection URL for the application database. |
+
+Use `.env.example` as the template. Do not put database passwords, production credentials, or personal data in the repository.
 
 ## Deploying
 
-Set `DATABASE_URL` to a MySQL server reachable from the deployment runtime and apply `db/migrations` before publishing. Do not use a local-only Workbench server URL in hosted deployments.
+The app is configured for the Next.js runtime on Netlify. Add `DATABASE_URL` in the site's environment-variable settings and point it at a MySQL server reachable by the deployed app. A Workbench connection to `localhost` is only for local development. Apply migrations to the deployment database before sending users to the site, and keep the database credentials out of Git.
 
-## Current booking limits
+## Demo limitations
 
-There is no passenger checkout, persisted booking creation, airline supplier, real PNR/ticket issuance, payment gateway, outbound email service, or provider-backed cancellation/refund integration. My Trips displays existing database booking records and never turns demo search results into reservations.
+- Flight offers and seat maps are generated demo inventory, not live availability.
+- Demo payment does not connect to a payment provider and never collects card, bank, or UPI credentials.
+- A `DEMO_CONFIRMED` booking and `DEMO_PAID` record are app-side demo statuses only. They are not an airline reservation, payment, PNR, or ticket.
+- Extra checked bags use an illustrative $35 per-bag estimate; meals add no demo fee. The server recalculates the saved total.
+- There is no airline supplier integration, real ticket issuance, provider cancellation, or refund processing.

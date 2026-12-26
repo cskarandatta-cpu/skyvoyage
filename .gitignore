@@ -5,3 +5,12 @@ node_modules/
 !.env.example
 .env.local
 .env.*.local
+
+# Local certificates and private keys
+certs/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
